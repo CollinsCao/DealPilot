@@ -1,0 +1,5 @@
+fca000f8e9f60b8bfcd2c4c98a11fa205d68c922
+docs(plans): add plan for US-4 AC1 weight presets
+
+ docs/plans/4-weight-presets.md | 71 ++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 71 insertions(+)

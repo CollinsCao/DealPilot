@@ -1,0 +1,5 @@
+357727fb86af66b911dbcb9ce3b9b327eb8fa2b5
+feat(ranking): weight presets and pressed-state detection [green]
+
+ src/lib/ranking/presets.ts | 50 ++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 50 insertions(+)

@@ -1,0 +1,4 @@
+Checking formatting...
+[warn] src/lib/ranking/presets.ts
+[warn] docs/plans/4-weight-presets.md
+[warn] Code style issues found in 2 files. Run Prettier with --write to fix.

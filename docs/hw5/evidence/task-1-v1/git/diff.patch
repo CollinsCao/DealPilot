@@ -1,0 +1,259 @@
+diff --git a/docs/plans/4-weight-presets.md b/docs/plans/4-weight-presets.md
+new file mode 100644
+index 0000000..ba75e75
+--- /dev/null
++++ b/docs/plans/4-weight-presets.md
+@@ -0,0 +1,71 @@
++# Plan: US-4 AC1 weight presets and pressed-state detection
++
++Branch `feat/hw5-custom-skill-mcp`, from `b8fddef`. This plan is saved as `docs/plans/4-weight-presets.md` and committed before any test or code.
++
++## Context
++
++US-4 AC1: "Sliders and presets re-rank instantly, with no new API call." The ranking engine (`docs/plans/3-ranking.md`) already re-ranks from any `Weights` in the browser, but it left presets out of scope. This plan adds the pure logic the Results sidebar needs: the four preset definitions and the rule that decides which preset button shows as pressed (`aria-pressed`). The slider and button UI come later with the Results page.
++
++## Requirement (restated)
++
++The shopper can pick one of four named weight presets instead of dragging sliders. Picking a preset sets the Price/Quality/Popularity weights to its values, and the results re-rank locally through the existing pure `rankListings`. A preset button shows as pressed only when the current weights equal that preset exactly on all three factors; the default weights 30/45/25 match no preset, so no button is pressed at first.
++
++## Explore findings
++
++- `src/lib/ranking/score.ts` exports `Weights` (`Record<"price" | "quality" | "popularity", number>`) and `DEFAULT_WEIGHTS` (30/45/25). Reuse both; do not redefine the type.
++- `src/lib/ranking/rank.ts` exports `rankListings(listings, { weights, budget })`, pure, so presets need no new ranking code.
++- No preset code exists anywhere in `src/`.
++- Sources agree:
++  - PRD §Ranking: "presets Balanced 35/35/30, Lowest price 70/20/10, Best quality 15/65/20, Most popular 15/25/60".
++  - DESIGN §4 sidebar: presets in the order Balanced, Lowest price, Best quality, Most popular.
++  - DESIGN §6: "A preset button shows as pressed when the current weights equal it exactly."
++  - Mockup `Results.dc.html` lines 312–321: same values; `pressed = keys.every(k => d.v[k] === w[k])`; picking copies the values (`Object.assign({}, d.v)`).
++- Conventions: kebab-case file, named exports, tests next to the code, test names `US-4 AC1: …`, ranking stays pure.
++
++## Acceptance criteria
++
++| ID  | Requirement | Source |
++| --- | --- | --- |
++| P1 | `PRESETS` lists exactly four presets, in order, with labels and weights: Balanced 35/35/30, Lowest price 70/20/10, Best quality 15/65/20, Most popular 15/25/60 | PRD §Ranking; DESIGN §4, §6; mockup 312–317 |
++| P2 | `pressedPreset(weights)` returns the id of the preset whose three weights equal `weights` exactly | DESIGN §6; mockup 319 |
++| P3 | It returns `null` when no preset matches: the defaults 30/45/25, a preset with one weight moved by one slider step (5), and a proportional match (70/70/60 has Balanced's ratio but not its values) | DESIGN §6 ("exactly"); PRD default weights |
++| P4 | Presets cannot be changed by callers: `PRESETS`, each preset and each weights object are frozen, so a slider edit on picked weights never alters the definition | Mockup 320 (copies on pick) |
++| P5 | Ranking with a preset's weights re-ranks locally: on the same listings, Lowest price puts the cheapest listing first and Best quality puts the highest-rated first, via `rankListings` with no I/O | US-4 AC1 |
++
++Test names: `US-4 AC1 P1: …` … `US-4 AC1 P5: …`.
++
++## Design
++
++New file `src/lib/ranking/presets.ts` (imports only `./score` types):
++
++- `type PresetId = "balanced" | "lowest-price" | "best-quality" | "most-popular"`
++- `type Preset = { readonly id: PresetId; readonly label: string; readonly weights: Readonly<Weights> }`
++- `PRESETS: readonly Preset[]` (deep-frozen)
++- `pressedPreset(weights: Weights): PresetId | null`
++
++New test file `src/lib/ranking/presets.test.ts`.
++
++## Files
++
++- Create: `src/lib/ranking/presets.ts`, `src/lib/ranking/presets.test.ts`, this plan.
++- No other file changes.
++
++## Out of scope
++
++- Slider and preset button components, `aria-pressed` rendering, the Results page
++- Saving weights as defaults (US-4 AC3), budget slider
++- New dependencies (no fast-check)
++
++## TDD sequence
++
++0. `docs(plans): add plan for US-4 AC1 weight presets`
++1. `test(ranking): weight presets and pressed-state detection [red]` — expected RED: `./presets` cannot be resolved
++2. `feat(ranking): weight presets and pressed-state detection [green]`
++3. `refactor(ranking): … [refactor]` only if a real improvement exists
++
++## Verification
++
++- RED: `npx vitest run src/lib/ranking/presets.test.ts` fails on the missing module; the rest of `npm test` stays green.
++- GREEN: same file passes, then `npm test`.
++- End: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage` (`src/lib/ranking` ≥ 90 %).
++- Isolation: `git diff --name-only b8fddef` lists only the three files above.
+diff --git a/src/lib/ranking/presets.test.ts b/src/lib/ranking/presets.test.ts
+new file mode 100644
+index 0000000..954ac55
+--- /dev/null
++++ b/src/lib/ranking/presets.test.ts
+@@ -0,0 +1,120 @@
++import { describe, expect, it } from "vitest";
++import type { Listing } from "../sources/types";
++import { PRESETS, pressedPreset, type PresetId } from "./presets";
++import { rankListings } from "./rank";
++import { DEFAULT_WEIGHTS } from "./score";
++
++const listing = (id: string, overrides: Partial<Listing> = {}): Listing => ({
++  id,
++  source: "google-shopping",
++  platform: "AMAZON",
++  storeName: "Amazon.com",
++  title: `Listing ${id}`,
++  price: 100,
++  url: `https://www.amazon.com/dp/${id}`,
++  rating: 4.5,
++  reviewCount: 5_000,
++  shipping: null,
++  returnDays: null,
++  imageUrl: null,
++  gtin: null,
++  brand: null,
++  model: null,
++  matchType: "SIMILAR",
++  ...overrides,
++});
++
++const presetWeights = (id: PresetId) => {
++  const preset = PRESETS.find((p) => p.id === id);
++  if (!preset) throw new Error(`missing preset ${id}`);
++  return { ...preset.weights };
++};
++
++describe("weight presets", () => {
++  it("US-4 AC1 P1: lists the four presets in sidebar order with PRD weights", () => {
++    expect(PRESETS).toEqual([
++      {
++        id: "balanced",
++        label: "Balanced",
++        weights: { price: 35, quality: 35, popularity: 30 },
++      },
++      {
++        id: "lowest-price",
++        label: "Lowest price",
++        weights: { price: 70, quality: 20, popularity: 10 },
++      },
++      {
++        id: "best-quality",
++        label: "Best quality",
++        weights: { price: 15, quality: 65, popularity: 20 },
++      },
++      {
++        id: "most-popular",
++        label: "Most popular",
++        weights: { price: 15, quality: 25, popularity: 60 },
++      },
++    ]);
++  });
++
++  it.each(PRESETS.map((p) => [p.id, p] as const))(
++    "US-4 AC1 P2: reports %s as pressed when the weights equal it exactly",
++    (id, preset) => {
++      expect(pressedPreset({ ...preset.weights })).toBe(id);
++    },
++  );
++
++  it("US-4 AC1 P3: presses no preset for the default weights 30/45/25", () => {
++    expect(pressedPreset(DEFAULT_WEIGHTS)).toBeNull();
++  });
++
++  it("US-4 AC1 P3: presses no preset when one weight is one slider step off", () => {
++    expect(
++      pressedPreset({ price: 35, quality: 35, popularity: 35 }),
++    ).toBeNull();
++    expect(
++      pressedPreset({ price: 65, quality: 20, popularity: 10 }),
++    ).toBeNull();
++  });
++
++  it("US-4 AC1 P3: presses no preset for proportional but unequal weights", () => {
++    expect(
++      pressedPreset({ price: 70, quality: 70, popularity: 60 }),
++    ).toBeNull();
++  });
++
++  it("US-4 AC1 P4: freezes the preset list, each preset and its weights", () => {
++    expect(Object.isFrozen(PRESETS)).toBe(true);
++    for (const preset of PRESETS) {
++      expect(Object.isFrozen(preset)).toBe(true);
++      expect(Object.isFrozen(preset.weights)).toBe(true);
++    }
++  });
++
++  it("US-4 AC1 P4: editing picked weights leaves the preset unchanged", () => {
++    const picked = presetWeights("balanced");
++    picked.price = 50;
++    expect(presetWeights("balanced")).toEqual({
++      price: 35,
++      quality: 35,
++      popularity: 30,
++    });
++    expect(pressedPreset(picked)).toBeNull();
++  });
++
++  it("US-4 AC1 P5: re-ranks the same listings locally when the preset changes", () => {
++    const listings = [
++      listing("cheap", { price: 50, rating: 4.1, reviewCount: 2_000 }),
++      listing("premium", { price: 200, rating: 4.9, reviewCount: 2_000 }),
++    ];
++
++    const byPrice = rankListings(listings, {
++      weights: presetWeights("lowest-price"),
++    });
++    const byQuality = rankListings(listings, {
++      weights: presetWeights("best-quality"),
++    });
++
++    expect(byPrice.ranked[0].id).toBe("cheap");
++    expect(byQuality.ranked[0].id).toBe("premium");
++  });
++});
+diff --git a/src/lib/ranking/presets.ts b/src/lib/ranking/presets.ts
+new file mode 100644
+index 0000000..b4a9dba
+--- /dev/null
++++ b/src/lib/ranking/presets.ts
+@@ -0,0 +1,50 @@
++// Weight presets (PRD §Ranking; DESIGN §4 sidebar, §6). Pure: no I/O.
++
++import type { Weights } from "./score";
++
++export type PresetId =
++  | "balanced"
++  | "lowest-price"
++  | "best-quality"
++  | "most-popular";
++
++export type Preset = {
++  readonly id: PresetId;
++  readonly label: string;
++  readonly weights: Readonly<Weights>;
++};
++
++// Frozen so a slider edit on picked weights can never alter a definition.
++const preset = (id: PresetId, label: string, weights: Weights): Preset =>
++  Object.freeze({ id, label, weights: Object.freeze(weights) });
++
++export const PRESETS: readonly Preset[] = Object.freeze([
++  preset("balanced", "Balanced", { price: 35, quality: 35, popularity: 30 }),
++  preset("lowest-price", "Lowest price", {
++    price: 70,
++    quality: 20,
++    popularity: 10,
++  }),
++  preset("best-quality", "Best quality", {
++    price: 15,
++    quality: 65,
++    popularity: 20,
++  }),
++  preset("most-popular", "Most popular", {
++    price: 15,
++    quality: 25,
++    popularity: 60,
++  }),
++]);
++
++// DESIGN §6: pressed only on an exact match, so proportional weights that rank
++// identically still leave every preset unpressed.
++export function pressedPreset(weights: Weights): PresetId | null {
++  const match = PRESETS.find(
++    (p) =>
++      p.weights.price === weights.price &&
++      p.weights.quality === weights.quality &&
++      p.weights.popularity === weights.popularity,
++  );
++  return match ? match.id : null;
++}

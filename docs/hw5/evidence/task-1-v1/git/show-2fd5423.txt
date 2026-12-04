@@ -1,0 +1,5 @@
+2fd542376904395e35af896ed0b622f32d66ca94
+test(ranking): weight presets and pressed-state detection [red]
+
+ src/lib/ranking/presets.test.ts | 120 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 120 insertions(+)

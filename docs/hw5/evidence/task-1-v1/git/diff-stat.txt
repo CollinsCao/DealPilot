@@ -1,0 +1,4 @@
+ docs/plans/4-weight-presets.md  |  71 ++++++++++++++++++++++++
+ src/lib/ranking/presets.test.ts | 120 ++++++++++++++++++++++++++++++++++++++++
+ src/lib/ranking/presets.ts      |  50 +++++++++++++++++
+ 3 files changed, 241 insertions(+)

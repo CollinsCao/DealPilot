@@ -1,0 +1,4 @@
+357727fb86af66b911dbcb9ce3b9b327eb8fa2b5 357727f Collins Cao <227663231+CollinsCao@users.noreply.github.com> 2026-12-03T21:30:18-08:00 feat(ranking): weight presets and pressed-state detection [green]
+2fd542376904395e35af896ed0b622f32d66ca94 2fd5423 Collins Cao <227663231+CollinsCao@users.noreply.github.com> 2026-12-03T21:29:57-08:00 test(ranking): weight presets and pressed-state detection [red]
+fca000f8e9f60b8bfcd2c4c98a11fa205d68c922 fca000f Collins Cao <227663231+CollinsCao@users.noreply.github.com> 2026-12-03T21:29:04-08:00 docs(plans): add plan for US-4 AC1 weight presets
+b8fddef7614fca9e6e896905e4d4cd465ba97cfd b8fddef Collins Cao <227663231+CollinsCao@users.noreply.github.com> 2026-12-03T21:24:26-08:00 chore(hw5): add /add-feature skill V1 and baseline evidence
