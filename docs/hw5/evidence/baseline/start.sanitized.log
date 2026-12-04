@@ -1,0 +1,47 @@
+▲ Next.js 16.4.6
+- Local:         http://localhost:3107
+- Network:       http://<LAN-IP>:3107
+✓ Ready in 59ms
+✓ Running next.config.ts took 14ms
+[31m[auth][error][0m UntrustedHost: Host must be trusted. URL was: http://localhost:3107/api/auth/session. Read more at https://errors.authjs.dev#untrustedhost
+    at <HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:52542
+    at f3 (<HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:55208)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:567:9)
+    at process.processTimers (node:internal/timers:541:7)
+[31m[auth][error][0m UntrustedHost: Host must be trusted. URL was: http://localhost:3107/api/auth/session. Read more at https://errors.authjs.dev#untrustedhost
+    at <HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:52542
+    at f3 (<HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:55208)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:567:9)
+    at process.processTimers (node:internal/timers:541:7)
+[31m[auth][error][0m UntrustedHost: Host must be trusted. URL was: http://localhost:3107/api/auth/session. Read more at https://errors.authjs.dev#untrustedhost
+    at <HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:52542
+    at f3 (<HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:55208)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:567:9)
+    at process.processTimers (node:internal/timers:541:7)
+[31m[auth][error][0m UntrustedHost: Host must be trusted. URL was: http://localhost:3107/api/auth/session. Read more at https://errors.authjs.dev#untrustedhost
+    at <HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:52542
+    at f3 (<HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:55208)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:567:9)
+    at process.processTimers (node:internal/timers:541:7)
+[31m[auth][error][0m UntrustedHost: Host must be trusted. URL was: http://localhost:3107/api/auth/session. Read more at https://errors.authjs.dev#untrustedhost
+    at <HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:52542
+    at f3 (<HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:55208)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:567:9)
+    at process.processTimers (node:internal/timers:541:7)
+[31m[auth][error][0m UntrustedHost: Host must be trusted. URL was: http://localhost:3107/api/auth/session. Read more at https://errors.authjs.dev#untrustedhost
+    at <HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:52542
+    at f3 (<HOME>/Documents/ai coding/hw5/DealPilot-HW5/.next/server/chunks/ssr/_18zzca0pddmtn._.js:404:55208)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:567:9)
+    at process.processTimers (node:internal/timers:541:7)

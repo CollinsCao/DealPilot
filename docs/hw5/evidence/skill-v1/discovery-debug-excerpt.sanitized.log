@@ -1,0 +1,3 @@
+26:2026-12-04T05:11:07.383Z [DEBUG] Loading skills from: managed=/Library/Application Support/ClaudeCode/.claude/skills, user=<HOME>/.claude/skills, project=[<HOME>/Documents/ai coding/hw5/DealPilot-HW5/.claude/skills]
+32:2026-12-04T05:11:07.387Z [DEBUG] Loaded 1 unique skills (1 unconditional, 0 conditional, managed: 0, user: 0, project: 1, additional: 0, legacy commands: 0)
+43:2026-12-04T05:11:07.389Z [DEBUG] Total plugin skills loaded: 0 (0 duplicate/user-owned entries skipped)
