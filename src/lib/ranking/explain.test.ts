@@ -165,7 +165,11 @@ describe("explainRank: determinism", () => {
     const weights = Object.freeze(w(30, 45, 25));
     const first = explainRank(e, weights);
     expect(explainRank(e, weights)).toBe(first);
-    expect(e.factors).toStrictEqual({ price: 1, quality: 0.9, popularity: 0.2 });
+    expect(e.factors).toStrictEqual({
+      price: 1,
+      quality: 0.9,
+      popularity: 0.2,
+    });
     expect(weights).toStrictEqual({ price: 30, quality: 45, popularity: 25 });
   });
 

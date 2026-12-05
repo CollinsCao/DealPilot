@@ -15,7 +15,8 @@ export function explainRank(
   weights: Weights = DEFAULT_WEIGHTS,
 ): string {
   const sentences = [rankSentences(entry.factors, weights)];
-  if (entry.matchType === "EXACT") sentences.push("Matches the uploaded image.");
+  if (entry.matchType === "EXACT")
+    sentences.push("Matches the uploaded image.");
   return sentences.join(" ");
 }
 
