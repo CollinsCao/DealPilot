@@ -1,0 +1,79 @@
+diff --git a/docs/plans/6-why-this-rank.md b/docs/plans/6-why-this-rank.md
+index 65611a7..ff5664b 100644
+--- a/docs/plans/6-why-this-rank.md
++++ b/docs/plans/6-why-this-rank.md
+@@ -24,26 +24,26 @@ Given a listing's three factor scores, its match type and the current weights, p
+ 
+ ## Decisions where the sources leave a gap (need approval)
+ 
+-| ID | Gap | Proposal | Why |
+-| --- | --- | --- | --- |
+-| D1 | A factor with weight > 0 but score 0 can still be "top two" (e.g. quality 0, popularity 0, price 1 under defaults: the mockup says "price and quality") | Name only factors with a contribution above 0 | Saying a listing "scores highest on quality" with a quality score of 0 contradicts the data (US-6 AC3) |
+-| D2 | With two active factors, the trade-off can repeat a "highest" factor ("Scores highest on price and quality … weaker on quality") | Pick the trade-off only from active factors not already named as highest | Avoids self-contradictory text |
+-| D3 | Weights are non-zero but every contribution is 0 (all active scores 0) | Lead sentence "Scores low on every factor under the current weights.", no trade-off sentence | The mockup has no copy for this; the alternative is an empty "highest" list |
+-| D4 | Ties in contribution or score | Fixed order price, quality, popularity | Determinism; matches the mockup's stable sort over `['price','quality','popularity']` |
++| ID  | Gap                                                                                                                                                     | Proposal                                                                                     | Why                                                                                                    |
++| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
++| D1  | A factor with weight > 0 but score 0 can still be "top two" (e.g. quality 0, popularity 0, price 1 under defaults: the mockup says "price and quality") | Name only factors with a contribution above 0                                                | Saying a listing "scores highest on quality" with a quality score of 0 contradicts the data (US-6 AC3) |
++| D2  | With two active factors, the trade-off can repeat a "highest" factor ("Scores highest on price and quality … weaker on quality")                        | Pick the trade-off only from active factors not already named as highest                     | Avoids self-contradictory text                                                                         |
++| D3  | Weights are non-zero but every contribution is 0 (all active scores 0)                                                                                  | Lead sentence "Scores low on every factor under the current weights.", no trade-off sentence | The mockup has no copy for this; the alternative is an empty "highest" list                            |
++| D4  | Ties in contribution or score                                                                                                                           | Fixed order price, quality, popularity                                                       | Determinism; matches the mockup's stable sort over `['price','quality','popularity']`                  |
+ 
+ ## Acceptance criteria
+ 
+-| ID | Requirement | Source |
+-| --- | --- | --- |
+-| E1 | With two or more factors contributing, the text starts "Scores highest on X and Y under the current weights.", with X the largest weighted contribution and Y the second | PRD US-6 AC1; DESIGN §6; mockup 286–288 |
+-| E2 | The same listing under different weights names different factors (the text follows the weights) | US-4 AC1; DESIGN §6 ("under the current weights") |
+-| E3 | When only one factor contributes, it names one: "Scores highest on X under the current weights." | Mockup 286–288; D1 |
+-| E4 | A factor with weight 0 or score 0 is never named as a highest factor | US-6 AC3; mockup 285; D1 |
+-| E5 | "Trade-off: weaker on Z." is added for the lowest-scoring active factor not already named, only if its score is below 0.5 (0.5 exactly gives no trade-off) | PRD US-6 AC1; DESIGN §6; D2 |
+-| E6 | `matchType` EXACT adds "Matches the uploaded image."; SIMILAR adds nothing | DESIGN §6; mockup 290 |
+-| E7 | All weights 0 gives "All weights are set to zero." (plus the match sentence if EXACT); all contributions 0 gives the D3 sentence | Mockup 288; D3 |
+-| E8 | Deterministic: ties follow price, quality, popularity; repeated calls give the same text; inputs are not mutated; the text contains no digits (it cites no numbers) | DESIGN §6; PRD AI features ("may only cite numbers from the listing data"); D4 |
+-| E9 | Every listing ranked from the recorded fixture `tests/fixtures/google-shopping/headphones.json` gets a non-empty explanation, using `rankListings` output with no I/O | US-6 AC1 ("each card") |
++| ID  | Requirement                                                                                                                                                              | Source                                                                         |
++| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
++| E1  | With two or more factors contributing, the text starts "Scores highest on X and Y under the current weights.", with X the largest weighted contribution and Y the second | PRD US-6 AC1; DESIGN §6; mockup 286–288                                        |
++| E2  | The same listing under different weights names different factors (the text follows the weights)                                                                          | US-4 AC1; DESIGN §6 ("under the current weights")                              |
++| E3  | When only one factor contributes, it names one: "Scores highest on X under the current weights."                                                                         | Mockup 286–288; D1                                                             |
++| E4  | A factor with weight 0 or score 0 is never named as a highest factor                                                                                                     | US-6 AC3; mockup 285; D1                                                       |
++| E5  | "Trade-off: weaker on Z." is added for the lowest-scoring active factor not already named, only if its score is below 0.5 (0.5 exactly gives no trade-off)               | PRD US-6 AC1; DESIGN §6; D2                                                    |
++| E6  | `matchType` EXACT adds "Matches the uploaded image."; SIMILAR adds nothing                                                                                               | DESIGN §6; mockup 290                                                          |
++| E7  | All weights 0 gives "All weights are set to zero." (plus the match sentence if EXACT); all contributions 0 gives the D3 sentence                                         | Mockup 288; D3                                                                 |
++| E8  | Deterministic: ties follow price, quality, popularity; repeated calls give the same text; inputs are not mutated; the text contains no digits (it cites no numbers)      | DESIGN §6; PRD AI features ("may only cite numbers from the listing data"); D4 |
++| E9  | Every listing ranked from the recorded fixture `tests/fixtures/google-shopping/headphones.json` gets a non-empty explanation, using `rankListings` output with no I/O    | US-6 AC1 ("each card")                                                         |
+ 
+ Test names: `US-6 AC1 E1: …` … `US-6 AC1 E9: …`.
+ 
+diff --git a/src/lib/ranking/explain.test.ts b/src/lib/ranking/explain.test.ts
+index ea4190b..82e3c7b 100644
+--- a/src/lib/ranking/explain.test.ts
++++ b/src/lib/ranking/explain.test.ts
+@@ -165,7 +165,11 @@ describe("explainRank: determinism", () => {
+     const weights = Object.freeze(w(30, 45, 25));
+     const first = explainRank(e, weights);
+     expect(explainRank(e, weights)).toBe(first);
+-    expect(e.factors).toStrictEqual({ price: 1, quality: 0.9, popularity: 0.2 });
++    expect(e.factors).toStrictEqual({
++      price: 1,
++      quality: 0.9,
++      popularity: 0.2,
++    });
+     expect(weights).toStrictEqual({ price: 30, quality: 45, popularity: 25 });
+   });
+ 
+diff --git a/src/lib/ranking/explain.ts b/src/lib/ranking/explain.ts
+index b083a5d..b5ae8ad 100644
+--- a/src/lib/ranking/explain.ts
++++ b/src/lib/ranking/explain.ts
+@@ -15,7 +15,8 @@ export function explainRank(
+   weights: Weights = DEFAULT_WEIGHTS,
+ ): string {
+   const sentences = [rankSentences(entry.factors, weights)];
+-  if (entry.matchType === "EXACT") sentences.push("Matches the uploaded image.");
++  if (entry.matchType === "EXACT")
++    sentences.push("Matches the uploaded image.");
+   return sentences.join(" ");
+ }
+ 

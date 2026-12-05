@@ -1,0 +1,7 @@
+d3f5d80fb9f4384a856043d41111c88169c541ad
+chore(ranking): apply Prettier to US-6 AC1 explain files
+
+ docs/plans/6-why-this-rank.md   | 34 +++++++++++++++++-----------------
+ src/lib/ranking/explain.test.ts |  6 +++++-
+ src/lib/ranking/explain.ts      |  3 ++-
+ 3 files changed, 24 insertions(+), 19 deletions(-)

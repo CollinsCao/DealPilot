@@ -1,0 +1,5 @@
+Checking formatting...
+[warn] src/lib/ranking/explain.ts
+[warn] src/lib/ranking/explain.test.ts
+[warn] docs/plans/6-why-this-rank.md
+[warn] Code style issues found in 3 files. Run Prettier with --write to fix.

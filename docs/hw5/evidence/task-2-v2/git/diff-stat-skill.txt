@@ -1,0 +1,5 @@
+ docs/plans/6-why-this-rank.md         |  83 ++++++++++++++
+ docs/plans/6-why-this-rank.run-log.md |  75 +++++++++++++
+ src/lib/ranking/explain.test.ts       | 197 ++++++++++++++++++++++++++++++++++
+ src/lib/ranking/explain.ts            |  44 ++++++++
+ 4 files changed, 399 insertions(+)

@@ -1,0 +1,5 @@
+b86e605a2e225491c6404c3ac03fe03a0bf37984
+docs(plans): add plan for US-6 AC1 why-this-rank explanation
+
+ docs/plans/6-why-this-rank.md | 83 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 83 insertions(+)

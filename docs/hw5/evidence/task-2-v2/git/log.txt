@@ -1,0 +1,4 @@
+d3f5d80fb9f4384a856043d41111c88169c541ad d3f5d80 Collins Cao <227663231+CollinsCao@users.noreply.github.com> 2026-12-04T21:25:18-08:00 chore(ranking): apply Prettier to US-6 AC1 explain files
+cc2b7894afcabdb0a39b04f798f7a14f96810bba cc2b789 Collins Cao <227663231+CollinsCao@users.noreply.github.com> 2026-12-04T21:24:11-08:00 feat(ranking): why-this-rank explanation template [green]
+593aa20c9b5b4e4238007bf5ae774ee77e528eeb 593aa20 Collins Cao <227663231+CollinsCao@users.noreply.github.com> 2026-12-04T21:23:01-08:00 test(ranking): why-this-rank explanation template [red]
+b86e605a2e225491c6404c3ac03fe03a0bf37984 b86e605 Collins Cao <227663231+CollinsCao@users.noreply.github.com> 2026-12-04T21:22:13-08:00 docs(plans): add plan for US-6 AC1 why-this-rank explanation

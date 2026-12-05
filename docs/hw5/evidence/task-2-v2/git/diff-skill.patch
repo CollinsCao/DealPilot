@@ -1,0 +1,423 @@
+diff --git a/docs/plans/6-why-this-rank.md b/docs/plans/6-why-this-rank.md
+new file mode 100644
+index 0000000..65611a7
+--- /dev/null
++++ b/docs/plans/6-why-this-rank.md
+@@ -0,0 +1,83 @@
++# Plan: US-6 AC1 deterministic "Why this rank" explanation
++
++Branch `feat/hw5-custom-skill-mcp`, from `92a82ac`. This plan is saved as `docs/plans/6-why-this-rank.md` and committed before any test or code.
++
++## Context
++
++US-6 AC1: "Each card names its top two factors and any trade-off." The PRD (AI features) says explanations fall back to "Template text from scores", and DESIGN §6 defines that template. The text must follow the weights, so it has to be recomputed in the browser whenever a slider moves (US-4 AC1, no API call). This plan adds the pure, deterministic template. AI rephrasing, the numeric post-check and the card UI come later.
++
++## Requirement (restated)
++
++Given a listing's three factor scores, its match type and the current weights, produce one "Why this rank" string. It names the two factors with the largest weighted contribution, adds "Trade-off: weaker on Z." when the weakest factor scores below 0.5, and adds "Matches the uploaded image." for exact matches. The same input always gives the same text, and the text never claims something the scores contradict (US-6 AC3).
++
++## Explore findings
++
++- `src/lib/ranking/score.ts` exports `FactorScores`, `Weights` and `DEFAULT_WEIGHTS`. Reuse them.
++- `src/lib/ranking/rank.ts` exports `ScoredListing` (has `factors`, `matchType`). Its tests use `toStrictEqual` on whole results, so adding a field to `rankListings` output is left out of scope; the new function works on any `{ factors, matchType }`.
++- `src/lib/sources/types.ts` exports `MatchType` (`"EXACT" | "SIMILAR"`).
++- No explanation code exists in `src/`; `src/lib/ai/` does not exist yet.
++- Sources:
++  - DESIGN §6: "name the two factors with the largest weighted contribution ('Scores highest on X and Y under the current weights.'), add 'Trade-off: weaker on Z.' for the lowest factor score if it is below 0.5, and 'Matches the uploaded image.' for exact matches."
++  - Mockup `Results.dc.html` 283–290: considers only factors with weight > 0; sorts by contribution `w·s`; one name if only one factor is active; "All weights are set to zero." when none is active; trade-off is the lowest score among active factors.
++  - PRD US-6 AC3: "Explanations never contradict the listing data."
++- Conventions: kebab-case file, named exports, tests next to the code, test names `US-6 AC1 E<n>: …`, ranking stays pure.
++
++## Decisions where the sources leave a gap (need approval)
++
++| ID | Gap | Proposal | Why |
++| --- | --- | --- | --- |
++| D1 | A factor with weight > 0 but score 0 can still be "top two" (e.g. quality 0, popularity 0, price 1 under defaults: the mockup says "price and quality") | Name only factors with a contribution above 0 | Saying a listing "scores highest on quality" with a quality score of 0 contradicts the data (US-6 AC3) |
++| D2 | With two active factors, the trade-off can repeat a "highest" factor ("Scores highest on price and quality … weaker on quality") | Pick the trade-off only from active factors not already named as highest | Avoids self-contradictory text |
++| D3 | Weights are non-zero but every contribution is 0 (all active scores 0) | Lead sentence "Scores low on every factor under the current weights.", no trade-off sentence | The mockup has no copy for this; the alternative is an empty "highest" list |
++| D4 | Ties in contribution or score | Fixed order price, quality, popularity | Determinism; matches the mockup's stable sort over `['price','quality','popularity']` |
++
++## Acceptance criteria
++
++| ID | Requirement | Source |
++| --- | --- | --- |
++| E1 | With two or more factors contributing, the text starts "Scores highest on X and Y under the current weights.", with X the largest weighted contribution and Y the second | PRD US-6 AC1; DESIGN §6; mockup 286–288 |
++| E2 | The same listing under different weights names different factors (the text follows the weights) | US-4 AC1; DESIGN §6 ("under the current weights") |
++| E3 | When only one factor contributes, it names one: "Scores highest on X under the current weights." | Mockup 286–288; D1 |
++| E4 | A factor with weight 0 or score 0 is never named as a highest factor | US-6 AC3; mockup 285; D1 |
++| E5 | "Trade-off: weaker on Z." is added for the lowest-scoring active factor not already named, only if its score is below 0.5 (0.5 exactly gives no trade-off) | PRD US-6 AC1; DESIGN §6; D2 |
++| E6 | `matchType` EXACT adds "Matches the uploaded image."; SIMILAR adds nothing | DESIGN §6; mockup 290 |
++| E7 | All weights 0 gives "All weights are set to zero." (plus the match sentence if EXACT); all contributions 0 gives the D3 sentence | Mockup 288; D3 |
++| E8 | Deterministic: ties follow price, quality, popularity; repeated calls give the same text; inputs are not mutated; the text contains no digits (it cites no numbers) | DESIGN §6; PRD AI features ("may only cite numbers from the listing data"); D4 |
++| E9 | Every listing ranked from the recorded fixture `tests/fixtures/google-shopping/headphones.json` gets a non-empty explanation, using `rankListings` output with no I/O | US-6 AC1 ("each card") |
++
++Test names: `US-6 AC1 E1: …` … `US-6 AC1 E9: …`.
++
++## Design
++
++New file `src/lib/ranking/explain.ts` (imports only types from `./score` and `../sources/types`):
++
++- `explainRank(entry: { factors: FactorScores; matchType: MatchType }, weights: Weights = DEFAULT_WEIGHTS): string`
++- Display names are lowercase `price`, `quality`, `popularity`, as in the mockup.
++
++New test file `src/lib/ranking/explain.test.ts`.
++
++## Files
++
++- Create: `src/lib/ranking/explain.ts`, `src/lib/ranking/explain.test.ts`, this plan, `docs/plans/6-why-this-rank.run-log.md`.
++- No other file changes.
++
++## Out of scope
++
++- AI rephrasing, `POST /api/explain`, Zod schemas and the numeric post-check (US-6 AC3 beyond "no digits")
++- Compare 3-bullet summary (US-6 AC2)
++- Adding the text to `rankListings` output; card UI
++- "Limited data" wording; new dependencies
++
++## TDD sequence
++
++0. `docs(plans): add plan for US-6 AC1 why-this-rank explanation`
++1. `test(ranking): why-this-rank explanation template [red]`. Expected RED: `./explain` cannot be resolved
++2. `feat(ranking): why-this-rank explanation template [green]`
++3. `refactor(ranking): … [refactor]` only if a real improvement exists
++
++## Verification
++
++- RED: `npx vitest run src/lib/ranking/explain.test.ts` fails on the missing module; the rest of `npm test` stays green.
++- GREEN: same file passes, then `npm test`.
++- End: `npm run lint`, `npm run typecheck`, `npm test`, `npx vitest run --coverage` (`src/lib/ranking` ≥ 90 %, overall ≥ 70 %), `npx prettier --check` on the four files.
++- Isolation: `git diff --name-only 92a82ac` lists only the four files above.
+diff --git a/docs/plans/6-why-this-rank.run-log.md b/docs/plans/6-why-this-rank.run-log.md
+new file mode 100644
+index 0000000..874af23
+--- /dev/null
++++ b/docs/plans/6-why-this-rank.run-log.md
+@@ -0,0 +1,75 @@
++# Run log: US-6 AC1 deterministic "Why this rank" explanation
++
++Written by the `/add-feature` skill during the run. It summarizes the session; the session transcript is the original record.
++
++Plan: `docs/plans/6-why-this-rank.md`. Branch `feat/hw5-custom-skill-mcp`, base `92a82ac`.
++
++## Steps 1–2. Requirement analysis and repository inspection (before 2026-12-05T05:20:57Z)
++
++- Read PRD US-6, Ranking and AI features; DESIGN §6; mockup `Results.dc.html` 272–291.
++- Inspected `src/lib/ranking/{score,rank,badges}.ts`, `src/lib/sources/types.ts`, `docs/plans/4-weight-presets.md`.
++- `git ls-files src docs/plans tests`: no explanation code; no `src/lib/ai/`.
++- `grep -rn -E "toEqual\(|toStrictEqual\(" src/lib/ranking/rank.test.ts`: whole-result `toStrictEqual` at lines 289 and 297, so `rankListings` output is left unchanged.
++- Gaps between DESIGN §6, the mockup and US-6 AC3 recorded as decisions D1–D4 in the plan, for user approval.
++
++## Step 3. Acceptance criteria, plan and authorization (2026-12-05T05:20:57Z)
++
++- Wrote the plan with criteria E1–E9 and decisions D1–D4, and created this log.
++- Waiting for approval of the plan, decisions D1–D4 and the commit policy.
++- Deviation: the skill says to stop at step 1 on ambiguous specs; the D1–D4 questions were asked together with the step 3 approval instead, so there was one stop.
++- Approval received. It was delegated: given by the user's supervising Claude Code session under the user's standing authorization for routine Task 2 plans and local TDD commits, not a personal review by the user. The plan and D1–D4 were approved as written. Commit policy approved for the plan, `[red]`, `[green]` and optional `[refactor]` commits; no push.
++- `git add docs/plans/6-why-this-rank.md` → passed.
++- `git commit -m "docs(plans): add plan for US-6 AC1 why-this-rank explanation …"` → passed: `[feat/hw5-custom-skill-mcp b86e605]`, 1 file changed, 83 insertions.
++
++## Step 4. Baseline (2026-12-05T05:22:14Z)
++
++- `npm test` → passed: `Test Files  13 passed (13)`, `Tests  253 passed (253)`. 0 failed, 0 skipped.
++
++## Step 5. Test first (RED) (2026-12-05T05:22:14Z)
++
++- Created `src/lib/ranking/explain.test.ts` with 18 tests named `US-6 AC1 E1: …` to `US-6 AC1 E9: …`. It reuses `PRESETS`, `rankListings`, `normalizeShoppingResults` and the recorded fixture `tests/fixtures/google-shopping/headphones.json`. No existing test changed.
++
++## Step 6. RED verification (2026-12-05T05:22:58Z)
++
++- `npx vitest run src/lib/ranking/explain.test.ts` → failed as expected: `Error: Cannot find module './explain' imported from …/src/lib/ranking/explain.test.ts`. That is the expected reason (missing module), not a typo or setup error.
++- `npm test` → failed only on the new file: `Test Files  1 failed | 13 passed (14)`, `Tests  253 passed (253)`. Existing tests still pass.
++- `git add src/lib/ranking/explain.test.ts` → passed.
++- `git commit -m "test(ranking): why-this-rank explanation template [red] …"` → passed: `[feat/hw5-custom-skill-mcp 593aa20]`, 1 file changed, 197 insertions.
++
++## Step 7. Minimal implementation (GREEN) (2026-12-05T05:23:14Z)
++
++- Created `src/lib/ranking/explain.ts`: `explainRank(entry, weights = DEFAULT_WEIGHTS)` plus a private `rankSentences` helper. It imports only `MatchType` (type) and `DEFAULT_WEIGHTS`/types from `./score`, so ranking stays pure. Test files not edited.
++
++## Step 8. GREEN verification (2026-12-05T05:23:16Z)
++
++- `npx vitest run src/lib/ranking/explain.test.ts` → passed: `Tests  18 passed (18)`.
++- `npm test` → passed: `Test Files  14 passed (14)`, `Tests  271 passed (271)`.
++
++## Step 9. Refactor (2026-12-05T05:23:16Z)
++
++- No refactor needed: about 40 lines in two functions under 25 lines each; no duplication with `score.ts` (it reuses `FactorScores`, `Weights`, `DEFAULT_WEIGHTS`). The local `FACTORS` tuple doubles as the D4 tie-break order. Exporting `score.ts`'s private `Factor` type would touch a file outside the approved scope.
++
++## Step 10. Regression and quality checks (2026-12-05T05:23:24Z)
++
++- `npm run lint` → passed (`eslint`, no output).
++- `npm run typecheck` → passed: `✓ Types generated successfully`, `tsc --noEmit` with no errors.
++- `npm test` → passed (step 8 run, no source change since): 14 files, 271 tests.
++- `npx vitest run --coverage` → passed: 14 files, 271 tests. `All files` Statements 95.69% (178/186), Branches 95.68% (133/139), Functions 98% (49/50), Lines 96.29% (156/162). The text table lists only files below 100%, so `src/lib/ranking` does not appear in it.
++- `npx vitest run --coverage --coverage.include=src/lib/ranking/** --coverage.reporter=text-summary` → denied by the shell, not by permissions: `(eval):1: no matches found: --coverage.include=src/lib/ranking/**` (zsh glob).
++- Retried with the glob quoted: `npx vitest run --coverage "--coverage.include=src/lib/ranking/**" --coverage.reporter=text-summary` → passed: `src/lib/ranking` Statements 100% (74/74), Branches 100% (50/50), Functions 100% (27/27), Lines 100% (61/61).
++- `npx prettier --check src/lib/ranking/explain.ts src/lib/ranking/explain.test.ts docs/plans/6-why-this-rank.md docs/plans/6-why-this-rank.run-log.md` → **denied**: `This command requires approval`. The skill names no alternative, and `npm run format` would rewrite every file in the repo, which the skill forbids. Not retried. **The formatting check is still needed; verification is incomplete.**
++
++## Step 11. Evidence (2026-12-05T05:23:50Z)
++
++- `git status --short` →
++  - `?? docs/plans/6-why-this-rank.run-log.md`
++  - `?? src/lib/ranking/explain.ts`
++- `git diff --stat 92a82ac` (committed so far; untracked files are not listed) →
++  - `docs/plans/6-why-this-rank.md   |  83 +++`
++  - `src/lib/ranking/explain.test.ts | 197 +++`
++  - `2 files changed, 280 insertions(+)`
++- With the GREEN commit, the task's files are exactly the four in the plan.
++
++## Step 12. Commits (2026-12-05T05:23:50Z)
++
++- Policy: approved (delegated). Plan commit `b86e605`, `[red]` commit `593aa20`. The `[green]` commit stages `src/lib/ranking/explain.ts` and this log. No `[refactor]` commit (step 9). No push, merge or rebase.
+diff --git a/src/lib/ranking/explain.test.ts b/src/lib/ranking/explain.test.ts
+new file mode 100644
+index 0000000..ea4190b
+--- /dev/null
++++ b/src/lib/ranking/explain.test.ts
+@@ -0,0 +1,197 @@
++import { describe, expect, it } from "vitest";
++import fixture from "../../../tests/fixtures/google-shopping/headphones.json";
++import { normalizeShoppingResults } from "../sources/google-shopping/normalize";
++import type { MatchType } from "../sources/types";
++import { explainRank } from "./explain";
++import { PRESETS } from "./presets";
++import { rankListings } from "./rank";
++import type { FactorScores, Weights } from "./score";
++
++// Factor scores are given directly, so each weighted contribution (w × s) can
++// be checked by hand in the comment next to each case.
++const entry = (
++  price: number,
++  quality: number,
++  popularity: number,
++  matchType: MatchType = "SIMILAR",
++): { factors: FactorScores; matchType: MatchType } => ({
++  factors: { price, quality, popularity },
++  matchType,
++});
++
++const w = (price: number, quality: number, popularity: number): Weights => ({
++  price,
++  quality,
++  popularity,
++});
++
++const presetWeights = (id: string): Weights => {
++  const preset = PRESETS.find((p) => p.id === id);
++  if (!preset) throw new Error(`missing preset ${id}`);
++  return { ...preset.weights };
++};
++
++describe("explainRank: top factors", () => {
++  it("US-6 AC1 E1: names the two largest weighted contributions, largest first", () => {
++    // default 30/45/25 → price 27, quality 36, popularity 15
++    expect(explainRank(entry(0.9, 0.8, 0.6))).toBe(
++      "Scores highest on quality and price under the current weights.",
++    );
++  });
++
++  it("US-6 AC1 E1: uses DEFAULT_WEIGHTS when no weights are passed", () => {
++    expect(explainRank(entry(0.9, 0.8, 0.6))).toBe(
++      explainRank(entry(0.9, 0.8, 0.6), w(30, 45, 25)),
++    );
++  });
++
++  it("US-6 AC1 E2: names different factors when the weights change", () => {
++    const e = entry(0.9, 0.8, 0.6);
++    // Lowest price 70/20/10 → 63, 16, 6
++    expect(explainRank(e, presetWeights("lowest-price"))).toBe(
++      "Scores highest on price and quality under the current weights.",
++    );
++    // Most popular 15/25/60 → 13.5, 20, 36
++    expect(explainRank(e, presetWeights("most-popular"))).toBe(
++      "Scores highest on popularity and quality under the current weights.",
++    );
++  });
++
++  it("US-6 AC1 E3: names one factor when only one weight is active", () => {
++    expect(explainRank(entry(0.7, 0.9, 0.9), w(1, 0, 0))).toBe(
++      "Scores highest on price under the current weights.",
++    );
++  });
++
++  it("US-6 AC1 E3: names one factor when the others score 0", () => {
++    // default → 30, 0, 0; quality and popularity tie at 0, quality comes first
++    expect(explainRank(entry(1, 0, 0))).toBe(
++      "Scores highest on price under the current weights. Trade-off: weaker on quality.",
++    );
++  });
++
++  it("US-6 AC1 E4: never names a factor whose weight is 0", () => {
++    // 50/50/0 → 10, 15, 0; popularity scores 1 but carries no weight
++    const text = explainRank(entry(0.2, 0.3, 1), w(50, 50, 0));
++    expect(text).toBe(
++      "Scores highest on quality and price under the current weights.",
++    );
++    expect(text).not.toContain("popularity");
++  });
++
++  it("US-6 AC1 E4: never names a factor whose score is 0 as a highest factor", () => {
++    // default → 30, 0, 22.5
++    expect(explainRank(entry(1, 0, 0.9))).toBe(
++      "Scores highest on price and popularity under the current weights. Trade-off: weaker on quality.",
++    );
++  });
++});
++
++describe("explainRank: trade-off", () => {
++  it("US-6 AC1 E5: adds the trade-off when the weakest factor scores below 0.5", () => {
++    // default → 30, 40.5, 5
++    expect(explainRank(entry(1, 0.9, 0.2))).toBe(
++      "Scores highest on quality and price under the current weights. Trade-off: weaker on popularity.",
++    );
++    expect(explainRank(entry(1, 0.9, 0.49))).toContain(
++      "Trade-off: weaker on popularity.",
++    );
++  });
++
++  it("US-6 AC1 E5: adds no trade-off at exactly 0.5", () => {
++    expect(explainRank(entry(1, 0.9, 0.5))).toBe(
++      "Scores highest on quality and price under the current weights.",
++    );
++  });
++
++  it("US-6 AC1 E5: never names a highest factor as the trade-off", () => {
++    // 50/50/0 → 45, 15; quality 0.3 is low but already named
++    expect(explainRank(entry(0.9, 0.3, 0), w(50, 50, 0))).toBe(
++      "Scores highest on price and quality under the current weights.",
++    );
++  });
++});
++
++describe("explainRank: match type", () => {
++  it("US-6 AC1 E6: adds the image sentence for an exact match, last", () => {
++    expect(explainRank(entry(1, 0.9, 0.2, "EXACT"))).toBe(
++      "Scores highest on quality and price under the current weights. Trade-off: weaker on popularity. Matches the uploaded image.",
++    );
++  });
++
++  it("US-6 AC1 E6: adds nothing for a similar match", () => {
++    expect(explainRank(entry(1, 0.9, 0.2, "SIMILAR"))).not.toContain(
++      "uploaded image",
++    );
++  });
++});
++
++describe("explainRank: zero cases", () => {
++  it("US-6 AC1 E7: says so when all weights are 0", () => {
++    expect(explainRank(entry(1, 1, 1), w(0, 0, 0))).toBe(
++      "All weights are set to zero.",
++    );
++    expect(explainRank(entry(1, 1, 1, "EXACT"), w(0, 0, 0))).toBe(
++      "All weights are set to zero. Matches the uploaded image.",
++    );
++  });
++
++  it("US-6 AC1 E7: says it scores low when every contribution is 0", () => {
++    expect(explainRank(entry(0, 0, 0))).toBe(
++      "Scores low on every factor under the current weights.",
++    );
++    // only price is weighted, and price scores 0
++    expect(explainRank(entry(0, 1, 1, "EXACT"), w(1, 0, 0))).toBe(
++      "Scores low on every factor under the current weights. Matches the uploaded image.",
++    );
++  });
++});
++
++describe("explainRank: determinism", () => {
++  it("US-6 AC1 E8: breaks contribution ties in the order price, quality, popularity", () => {
++    expect(explainRank(entry(0.6, 0.6, 0.6), w(1, 1, 1))).toBe(
++      "Scores highest on price and quality under the current weights.",
++    );
++    expect(explainRank(entry(0.4, 0.6, 0.6), w(0, 1, 1))).toBe(
++      "Scores highest on quality and popularity under the current weights.",
++    );
++  });
++
++  it("US-6 AC1 E8: returns the same text every time and does not mutate inputs", () => {
++    const e = Object.freeze({
++      factors: Object.freeze({ price: 1, quality: 0.9, popularity: 0.2 }),
++      matchType: "EXACT" as const,
++    });
++    const weights = Object.freeze(w(30, 45, 25));
++    const first = explainRank(e, weights);
++    expect(explainRank(e, weights)).toBe(first);
++    expect(e.factors).toStrictEqual({ price: 1, quality: 0.9, popularity: 0.2 });
++    expect(weights).toStrictEqual({ price: 30, quality: 45, popularity: 25 });
++  });
++
++  it("US-6 AC1 E8: never cites a number", () => {
++    const levels = [0, 0.25, 0.5, 0.75, 1];
++    const weightSets = [w(30, 45, 25), w(0, 0, 0), w(1, 0, 0), w(15, 25, 60)];
++    for (const p of levels)
++      for (const q of levels)
++        for (const pop of levels)
++          for (const weights of weightSets)
++            expect(explainRank(entry(p, q, pop, "EXACT"), weights)).not.toMatch(
++              /\d/,
++            );
++  });
++});
++
++describe("explainRank: recorded fixture", () => {
++  it("US-6 AC1 E9: explains every ranked listing from the fixture", () => {
++    const { ranked } = rankListings(normalizeShoppingResults(fixture), {
++      budget: 300,
++    });
++    expect(ranked.length).toBeGreaterThan(0);
++    for (const listing of ranked) {
++      expect(explainRank(listing)).toMatch(
++        /^Scores (highest on [a-z]+( and [a-z]+)?|low on every factor) under the current weights\./,
++      );
++    }
++  });
++});
+diff --git a/src/lib/ranking/explain.ts b/src/lib/ranking/explain.ts
+new file mode 100644
+index 0000000..b083a5d
+--- /dev/null
++++ b/src/lib/ranking/explain.ts
+@@ -0,0 +1,44 @@
++// "Why this rank" template (PRD US-6 AC1, AI features fallback; DESIGN §6;
++// plan docs/plans/6-why-this-rank.md D1–D4). Pure: reruns on every slider move.
++
++import type { MatchType } from "../sources/types";
++import { DEFAULT_WEIGHTS, type FactorScores, type Weights } from "./score";
++
++// Fixed order doubles as the tie-break (D4); sort() is stable.
++const FACTORS = ["price", "quality", "popularity"] as const;
++type Factor = (typeof FACTORS)[number];
++
++const TRADE_OFF_BELOW = 0.5;
++
++export function explainRank(
++  entry: { factors: FactorScores; matchType: MatchType },
++  weights: Weights = DEFAULT_WEIGHTS,
++): string {
++  const sentences = [rankSentences(entry.factors, weights)];
++  if (entry.matchType === "EXACT") sentences.push("Matches the uploaded image.");
++  return sentences.join(" ");
++}
++
++function rankSentences(factors: FactorScores, weights: Weights): string {
++  // A factor with weight 0 plays no part in the score, so it is never cited.
++  const active = FACTORS.filter((k) => weights[k] > 0);
++  if (active.length === 0) return "All weights are set to zero.";
++
++  const contribution = (k: Factor) => weights[k] * factors[k];
++  // D1: a factor that adds nothing is not something the listing "scores" on.
++  const strong = [...active]
++    .sort((a, b) => contribution(b) - contribution(a))
++    .filter((k) => contribution(k) > 0)
++    .slice(0, 2);
++  // D3
++  if (strong.length === 0)
++    return "Scores low on every factor under the current weights.";
++
++  const lead = `Scores highest on ${strong.join(" and ")} under the current weights.`;
++  // D2: the trade-off never repeats a factor just named as a strength.
++  const weak = active
++    .filter((k) => !strong.includes(k))
++    .sort((a, b) => factors[a] - factors[b])[0];
++  if (weak === undefined || factors[weak] >= TRADE_OFF_BELOW) return lead;
++  return `${lead} Trade-off: weaker on ${weak}.`;
++}

@@ -1,0 +1,6 @@
+cc2b7894afcabdb0a39b04f798f7a14f96810bba
+feat(ranking): why-this-rank explanation template [green]
+
+ docs/plans/6-why-this-rank.run-log.md | 75 +++++++++++++++++++++++++++++++++++
+ src/lib/ranking/explain.ts            | 44 ++++++++++++++++++++
+ 2 files changed, 119 insertions(+)
