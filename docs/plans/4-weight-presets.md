@@ -24,13 +24,13 @@ The shopper can pick one of four named weight presets instead of dragging slider
 
 ## Acceptance criteria
 
-| ID  | Requirement | Source |
-| --- | --- | --- |
-| P1 | `PRESETS` lists exactly four presets, in order, with labels and weights: Balanced 35/35/30, Lowest price 70/20/10, Best quality 15/65/20, Most popular 15/25/60 | PRD §Ranking; DESIGN §4, §6; mockup 312–317 |
-| P2 | `pressedPreset(weights)` returns the id of the preset whose three weights equal `weights` exactly | DESIGN §6; mockup 319 |
-| P3 | It returns `null` when no preset matches: the defaults 30/45/25, a preset with one weight moved by one slider step (5), and a proportional match (70/70/60 has Balanced's ratio but not its values) | DESIGN §6 ("exactly"); PRD default weights |
-| P4 | Presets cannot be changed by callers: `PRESETS`, each preset and each weights object are frozen, so a slider edit on picked weights never alters the definition | Mockup 320 (copies on pick) |
-| P5 | Ranking with a preset's weights re-ranks locally: on the same listings, Lowest price puts the cheapest listing first and Best quality puts the highest-rated first, via `rankListings` with no I/O | US-4 AC1 |
+| ID  | Requirement                                                                                                                                                                                         | Source                                      |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| P1  | `PRESETS` lists exactly four presets, in order, with labels and weights: Balanced 35/35/30, Lowest price 70/20/10, Best quality 15/65/20, Most popular 15/25/60                                     | PRD §Ranking; DESIGN §4, §6; mockup 312–317 |
+| P2  | `pressedPreset(weights)` returns the id of the preset whose three weights equal `weights` exactly                                                                                                   | DESIGN §6; mockup 319                       |
+| P3  | It returns `null` when no preset matches: the defaults 30/45/25, a preset with one weight moved by one slider step (5), and a proportional match (70/70/60 has Balanced's ratio but not its values) | DESIGN §6 ("exactly"); PRD default weights  |
+| P4  | Presets cannot be changed by callers: `PRESETS`, each preset and each weights object are frozen, so a slider edit on picked weights never alters the definition                                     | Mockup 320 (copies on pick)                 |
+| P5  | Ranking with a preset's weights re-ranks locally: on the same listings, Lowest price puts the cheapest listing first and Best quality puts the highest-rated first, via `rankListings` with no I/O  | US-4 AC1                                    |
 
 Test names: `US-4 AC1 P1: …` … `US-4 AC1 P5: …`.
 

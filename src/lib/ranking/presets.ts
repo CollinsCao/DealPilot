@@ -3,10 +3,7 @@
 import type { Weights } from "./score";
 
 export type PresetId =
-  | "balanced"
-  | "lowest-price"
-  | "best-quality"
-  | "most-popular";
+  "balanced" | "lowest-price" | "best-quality" | "most-popular";
 
 export type Preset = {
   readonly id: PresetId;
