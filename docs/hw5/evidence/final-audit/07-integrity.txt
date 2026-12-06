@@ -1,0 +1,46 @@
+== files changed since base (non-docs/hw5)
+A	.claude/skills/add-feature/SKILL.md
+M	.gitignore
+A	.mcp.json
+M	.prettierignore
+A	docs/plans/4-weight-presets.md
+A	docs/plans/6-why-this-rank.md
+A	docs/plans/6-why-this-rank.run-log.md
+A	src/lib/ranking/explain.test.ts
+A	src/lib/ranking/explain.ts
+A	src/lib/ranking/presets.test.ts
+A	src/lib/ranking/presets.ts
+== package.json / lock changed?
+no change
+== existing test files modified/deleted?
+A	src/lib/ranking/explain.test.ts
+A	src/lib/ranking/presets.test.ts
+== baseline test count
+== settings changed?
+no change
+== skill hashes
+3e865429ec883706d814088bf74d5d8c217366689c5253288f651d0ce919dbaa  .claude/skills/add-feature/SKILL.md
+53c1d899d2c0f9ccca88994f29aeeef7d98744650ca7b9307be16a3e1e84abef  docs/hw5/skills/SKILL-v1.md
+3e865429ec883706d814088bf74d5d8c217366689c5253288f651d0ce919dbaa  docs/hw5/skills/SKILL-v2.md
+SKILL-v1.md: OK
+SKILL-v2.md: OK
+== V1 archive unchanged since b8fddef?
+yes
+== remotes
+origin	https://github.com/CollinsCao/DealPilot.git (fetch)
+origin	https://github.com/CollinsCao/DealPilot.git (push)
+upstream	https://github.com/venuschen999/DealPilot.git (fetch)
+upstream	DISABLED_no_push_to_upstream (push)
+== branch
+feat/hw5-custom-skill-mcp
+== identity
+Collins Cao
+227663231+CollinsCao@users.noreply.github.com
+== HW5 commit authors
+  14 Collins Cao <227663231+CollinsCao@users.noreply.github.com> | Collins Cao <227663231+CollinsCao@users.noreply.github.com>
+== secrets in HW5 diff
+3348:3631:+| `sk-ant-…` keys, claude.ai OAuth URLs | `<API-KEY>`, `<OAUTH-URL>` | Credentials (none found) |
+8246:8832:+    (re.compile(r"[A-Za-z0-9._%+-]+@(gmail\.com|northeastern\.edu)", re.I), "<EMAIL>"),
+8248:8834:+    (re.compile(r"sk-ant-[A-Za-z0-9_-]+"), "<API-KEY>"),
+== .env tracked?
+== status

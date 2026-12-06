@@ -1,0 +1,14 @@
+64b1bdc feat(hw5): register Playwright MCP and add sign-in demo evidence
+442c55e docs(hw5): add Task 2 Skill V2 evidence and V1/V2 comparison
+d3f5d80 chore(ranking): apply Prettier to US-6 AC1 explain files
+cc2b789 feat(ranking): why-this-rank explanation template [green]
+593aa20 test(ranking): why-this-rank explanation template [red]
+b86e605 docs(plans): add plan for US-6 AC1 why-this-rank explanation
+92a82ac docs(hw5): fix W2 row in iteration report table
+5ba15b4 feat(hw5): add /add-feature skill V2 from Task 1 findings
+ba69e65 chore(ranking): apply Prettier to US-4 AC1 presets files
+a8a94b2 docs(hw5): add Task 1 Skill V1 evidence and evaluation
+357727f feat(ranking): weight presets and pressed-state detection [green]
+2fd5423 test(ranking): weight presets and pressed-state detection [red]
+fca000f docs(plans): add plan for US-4 AC1 weight presets
+b8fddef chore(hw5): add /add-feature skill V1 and baseline evidence

@@ -1,0 +1,26 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.12 <HOME>/Documents/ai coding/hw5/DealPilot-HW5
+      Coverage enabled with v8
+
+
+ Test Files  14 passed (14)
+      Tests  271 passed (271)
+   Start at  18:56:50
+   Duration  355ms (transform 440ms, setup 0ms, import 963ms, tests 147ms, environment 1ms)
+
+ % Coverage report from v8
+------------|---------|----------|---------|---------|-------------------
+File        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------|---------|----------|---------|---------|-------------------
+------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 74/74 )
+Branches     : 100% ( 50/50 )
+Functions    : 100% ( 27/27 )
+Lines        : 100% ( 62/62 )
+================================================================================
