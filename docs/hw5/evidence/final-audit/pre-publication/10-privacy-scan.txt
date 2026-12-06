@@ -1,0 +1,40 @@
+blobs scanned: 136
+== anthropic_key: 0
+== github_token: 0
+== aws_key: 0
+== private_key: 0
+== bearer: 0
+== magic_token: 0
+== authjs_cookie: 0
+== hex64: 10
+   ('docs/hw5/evidence/final-audit/07-integrity.txt', '71572483', b'3e865429ec883706d814088bf74d5d8c217366689c5253288f651d0ce919')
+   ('docs/hw5/evidence/final-audit/07-integrity.txt', '71572483', b'53c1d899d2c0f9ccca88994f29aeeef7d98744650ca7b9307be16a3e1e84')
+   ('docs/hw5/evidence/skill-v1/README.md', '14af4902', b'53c1d899d2c0f9ccca88994f29aeeef7d98744650ca7b9307be16a3e1e84')
+   ('docs/hw5/skills/SHA256SUMS', '0bc32acf', b'3e865429ec883706d814088bf74d5d8c217366689c5253288f651d0ce919')
+   ('docs/hw5/skills/SHA256SUMS', '0bc32acf', b'53c1d899d2c0f9ccca88994f29aeeef7d98744650ca7b9307be16a3e1e84')
+   ('docs/hw5/skills/iteration-report.md', '22f01cb9', b'3e865429ec883706d814088bf74d5d8c217366689c5253288f651d0ce919')
+   ('docs/hw5/skills/iteration-report.md', '22f01cb9', b'53c1d899d2c0f9ccca88994f29aeeef7d98744650ca7b9307be16a3e1e84')
+   ('docs/hw5/skills/iteration-report.md', '32d327ea', b'3e865429ec883706d814088bf74d5d8c217366689c5253288f651d0ce919')
+   ('docs/hw5/skills/iteration-report.md', '32d327ea', b'53c1d899d2c0f9ccca88994f29aeeef7d98744650ca7b9307be16a3e1e84')
+== gmail: 0
+== neu_email: 0
+== home_path: 0
+== user_name_path: 0
+== auth_secret: 0
+== resend_key: 0
+== oauth_url: 0
+== connector: 2
+   ('docs/hw5/evidence/final-audit/07-integrity.txt', '71572483', b'claude.ai O')
+   ('docs/hw5/evidence/task-1-v1/REDACTIONS.md', '90dc2acb', b'claude.ai O')
+== password_kv: 0
+binaries: 10
+   docs/hw5/evidence/mcp/run-1-127.0.0.1/screenshots/01-home-signed-out.png
+   docs/hw5/evidence/mcp/run-1-127.0.0.1/screenshots/04-wishlist-redirect-sign-in.png
+   docs/hw5/evidence/mcp/run-1-127.0.0.1/screenshots/06-check-your-email.png
+   docs/hw5/evidence/mcp/run-1-127.0.0.1/screenshots/08-wishlist-signed-in.png
+   docs/hw5/evidence/mcp/run-1-127.0.0.1/screenshots/09-magic-link-reuse-rejected.png
+   docs/hw5/evidence/mcp/run-1-127.0.0.1/screenshots/10-admin-403-shopper.png
+   docs/hw5/evidence/mcp/run-2-localhost/screenshots/09-magic-link-reuse-rejected.png
+   docs/hw5/evidence/mcp/run-3-reuse-signed-out/screenshots/r1-signed-out.png
+   docs/hw5/evidence/mcp/run-3-reuse-signed-out/screenshots/r2-reuse-rejected-signed-out.png
+   docs/hw5/retrospective.pdf

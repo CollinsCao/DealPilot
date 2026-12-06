@@ -2,7 +2,9 @@
 
 Three headless Claude Code sessions drove a real Chrome browser through the Playwright MCP server against the local DealPilot app. Each session's `system/init` event shows `playwright` as `connected` with 25 `mcp__playwright__*` tools. Every browser action in the tables below is a logged MCP tool call; no Playwright script, desktop browser tool or shell command drove the browser. The only non-MCP calls were one `Read` of the dev server log per session, to get the magic link, and Claude Code's own `ToolSearch` loading the MCP tool schemas.
 
-Setup and commands: `MCP-SETUP.md`. Evidence: `evidence/mcp/`.
+Setup and commands: [`MCP-SETUP.md`](MCP-SETUP.md). Evidence: [`evidence/mcp/`](evidence/mcp/).
+
+**How the server was loaded.** The server was registered with `claude mcp add --scope project` (`@playwright/mcp@0.0.86`), but its persistent project approval is still pending. With the author's authorization, each session loaded the committed `.mcp.json` explicitly with the documented `--mcp-config .mcp.json --strict-mcp-config` flags. No approval record was modified. This is per-run loading, not project approval (`MCP-SETUP.md`, "Approval status and security model").
 
 | Run | Base URL                | MCP tool calls | Denials | Result                                                                           | Folder                                 |
 | --- | ----------------------- | -------------- | ------- | -------------------------------------------------------------------------------- | -------------------------------------- |
@@ -10,7 +12,13 @@ Setup and commands: `MCP-SETUP.md`. Evidence: `evidence/mcp/`.
 | 2   | `http://localhost:3000` | 26             | 0       | 11 of 12 steps passed. Step 9: reuse rejected, but "You're signed in" shown      | `evidence/mcp/run-2-localhost/`        |
 | 3   | `http://localhost:3000` | 18             | 0       | 5 of 5 passed (reuse while signed out)                                           | `evidence/mcp/run-3-reuse-signed-out/` |
 
-Synthetic account: `shopper@dealpilot.test`, on a demo-only local database. The demo user and its sessions were deleted afterward. All runs are kept, including the failing steps.
+**73 MCP tool calls in total.** No single run passed all 12 steps as scripted. Together the three runs cover all 12 steps:
+
+- Every step passed in at least one run, except step 9's on-page error for a user who is still signed in.
+- The server-side rejection of a reused link was confirmed in all three runs.
+- The error page for a reused link was shown when signed out (runs 1 and 3).
+
+Synthetic account: `shopper@dealpilot.test`, on a demo-only local database. The demo user and its sessions were deleted afterward. All runs are kept, including the failing steps. No application code was changed to make a step pass.
 
 ## The 12-step workflow (run 2, `localhost`)
 

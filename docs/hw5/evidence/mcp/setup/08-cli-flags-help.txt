@@ -1,0 +1,30 @@
+$ claude --version
+2.1.335 (Claude Code)
+$ claude --help (MCP-related lines)
+22:  --allowedTools, --allowed-tools <tools...>
+23-      Comma or space-separated list of tool names to allow (e.g. "Bash(git *)
+24-      Edit")
+--
+58:                                        (CLAUDE.md dirs), --mcp-config,
+59-                                        --settings, --agents, --plugin-dir.
+60-  --betas <betas...>                    Beta headers to include in API requests
+--
+82:  --disallowedTools, --disallowed-tools <tools...>
+83-      Comma or space-separated list of tool names to deny (e.g. "Bash(git *)
+84-      Edit")
+--
+132:  --mcp-config <configs...>             Load MCP servers from JSON files or
+133-                                        strings (space-separated)
+134-  --model <model>                       Model for the current session. Use an
+--
+150:  --permission-mode <mode>              Permission mode to use for the session
+151-                                        (choices: "acceptEdits", "auto",
+152-                                        "bypassPermissions", "manual",
+--
+201:                                        --strict-mcp-config to skip MCP servers
+202-                                        too). Also starts no plugin language
+203-                                        servers, confines the file tools to the
+--
+231:  --strict-mcp-config                   Only use MCP servers from --mcp-config,
+232-                                        ignoring all other MCP configurations
+233-  --system-prompt <prompt>              System prompt to use for the session
