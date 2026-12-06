@@ -1,0 +1,16 @@
+2026-12-06T02:53:11Z
+ demo_users 
+------------
+          1
+(1 row)
+
+DELETE 0
+DELETE 1
+ users | sessions | accounts | tokens 
+-------+----------+----------+--------
+     0 |        0 |        0 |      0
+(1 row)
+
+ Container dealpilot-hw5-db-1 Stopping 
+ Container dealpilot-hw5-db-1 Stopped 
+onyou-test-pg Up 2 weeks

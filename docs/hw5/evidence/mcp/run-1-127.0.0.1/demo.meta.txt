@@ -1,0 +1,5 @@
+started_utc=2026-12-06T02:48:43Z
+cli_version=2.1.335 (Claude Code)
+flags=-p --mcp-config .mcp.json --strict-mcp-config --output-format stream-json --verbose --permission-mode default --allowedTools mcp__playwright__* Read(<dev-log>)
+exit=0
+ended_utc=2026-12-06T02:49:54Z

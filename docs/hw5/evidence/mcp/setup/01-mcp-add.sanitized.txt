@@ -1,0 +1,8 @@
+time=2026-12-05T05:27:16Z
+cwd=<HOME>/Documents/ai coding/hw5/DealPilot-HW5
+command=claude mcp add --scope project playwright -- npx -y @playwright/mcp@0.0.86 --headless --isolated --output-dir .playwright-mcp
+binary=bundled Claude Code 2.1.335 (Claude Code)
+--- output ---
+Added stdio MCP server playwright with command: npx -y @playwright/mcp@0.0.86 --headless --isolated --output-dir .playwright-mcp to project config
+File modified: <HOME>/Documents/ai coding/hw5/DealPilot-HW5/.mcp.json
+exit=0

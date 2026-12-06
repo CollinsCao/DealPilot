@@ -1,0 +1,1 @@
+playwright: npx -y @playwright/mcp@0.0.86 --headless --isolated --output-dir .playwright-mcp - ⏸ Pending approval (run `claude` to approve)

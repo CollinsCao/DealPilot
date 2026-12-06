@@ -1,0 +1,6 @@
+name = '@playwright/mcp'
+version = '0.0.86'
+repository.url = 'git+https://github.com/microsoft/playwright-mcp.git'
+license = 'Apache-2.0'
+dist.integrity = 'sha512-4SL9OSINmik3+EObCYJIxH8BkhcqqGU6CM8XIgztW015iBVR9WR6Q0xF180Ery+xuEVyyK5r6nC2bOg3zjgCoA=='
+dist.tarball = 'https://registry.npmjs.org/@playwright/mcp/-/mcp-0.0.86.tgz'

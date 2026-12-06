@@ -20,3 +20,6 @@ next-env.d.ts
 .vercel
 *.pem
 npm-debug.log*
+
+# Playwright MCP output (HW5 demo screenshots and snapshots; reviewed copies live in docs/hw5/evidence/mcp)
+/.playwright-mcp/

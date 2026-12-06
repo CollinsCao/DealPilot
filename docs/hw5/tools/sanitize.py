@@ -18,6 +18,10 @@ RULES = [
     (re.compile(r"\b10\.\d+\.\d+\.\d+\b"), "<LAN-IP>"),
     (re.compile(r"sk-ant-[A-Za-z0-9_-]+"), "<API-KEY>"),
     (re.compile(r"https://claude\.ai/oauth/[^\s\"']+"), "<OAUTH-URL>"),
+    # Auth.js magic links: the token query value, raw or URL-encoded.
+    (re.compile(r"(token(?:=|%3D))[A-Za-z0-9._~-]+", re.I), r"\1<MAGIC-LINK-TOKEN>"),
+    # Auth.js cookies (session, CSRF, callback URL), with or without a prefix.
+    (re.compile(r"((?:__(?:Secure|Host)-)?(?:authjs|next-auth)\.(?:session-token|csrf-token|callback-url)=)[^;\s\"']+"), r"\1<COOKIE>"),
 ]
 
 

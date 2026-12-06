@@ -1,0 +1,14 @@
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "dealpilot", schema "public" at "127.0.0.1:5432"
+
+1 migration found in prisma/migrations
+
+Applying migration `20261126022453_init_auth`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261126022453_init_auth/
+    └─ migration.sql
+      
+All migrations have been successfully applied.

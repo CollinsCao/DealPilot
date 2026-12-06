@@ -1,0 +1,9 @@
+playwright:
+  Scope: Project config (shared via .mcp.json)
+  Status: ⏸ Pending approval (run `claude` to approve)
+  Type: stdio
+  Command: npx
+  Args: -y @playwright/mcp@0.0.86 --headless --isolated --output-dir .playwright-mcp
+  Environment:
+
+To remove this server, run: claude mcp remove playwright -s project

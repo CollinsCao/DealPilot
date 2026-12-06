@@ -1,0 +1,6 @@
+started_utc=2026-12-06T02:50:49Z
+cli_version=2.1.335 (Claude Code)
+base_url=http://localhost:3000
+flags=-p --mcp-config .mcp.json --strict-mcp-config --output-format stream-json --verbose --permission-mode default --allowedTools mcp__playwright__* Read(<dev-log>)
+exit=0
+ended_utc=2026-12-06T02:51:48Z
